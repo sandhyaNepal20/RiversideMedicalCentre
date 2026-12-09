@@ -95,7 +95,7 @@ def make_patients(fake, count, today):
                 "address_line": fake.street_address().replace("\n", ", "),
                 "city": random.choice(TOWNS),
                 "postcode": fake.postcode(),
-                "phone": f"07700 900{random.randint(0, 999):03d}",
+                "phone": f"07700900{random.randint(0, 999):03d}",
                 "email": f"{first_name}.{last_name}{len(patients) + 1}@example.com".lower().replace("'", ""),
                 "registration_date": fake.date_between(start_date=earliest, end_date=today),
                 "is_active": random.random() > 0.03,
