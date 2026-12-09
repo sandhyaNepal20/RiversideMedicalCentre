@@ -48,13 +48,15 @@ def clean_email(value):
 
 
 def clean_phone(value):
-    value = (value or "").strip()
-    if not value:
+    """UK phone number: 11 digits starting with 0. Spaces are allowed when typing but not stored."""
+    digits = (value or "").replace(" ", "")
+    if not digits:
         return None
-    digits = value.replace(" ", "").replace("+", "")
-    if not digits.isdigit() or not 10 <= len(digits) <= 13:
-        raise ValidationError("Phone number should contain 10 to 13 digits.")
-    return value
+    if not digits.isdigit():
+        raise ValidationError("Phone number can only contain digits.")
+    if len(digits) != 11 or not digits.startswith("0"):
+        raise ValidationError("Phone number must be 11 digits and start with 0, for example 07700900123.")
+    return digits
 
 
 def clean_postcode(value):
