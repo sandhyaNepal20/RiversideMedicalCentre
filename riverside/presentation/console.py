@@ -17,7 +17,7 @@ def heading(title):
 
 
 def success(message):
-    console.print(f"[green]{message}")
+    console.print(f"[cyan]{message}")
 
 
 def error(message):
