@@ -1,4 +1,4 @@
-from sqlalchemy import delete, exists, insert, or_, select
+from sqlalchemy import delete, exists, func, insert, or_, select
 from sqlalchemy.orm import joinedload, selectinload
 
 from riverside.database.models import (
@@ -75,6 +75,12 @@ class PatientRepository(BaseRepository):
             query = query.where(Patient.is_active.is_(True))
         query = query.order_by(Patient.last_name, Patient.first_name).limit(limit)
         return list(self.session.scalars(query))
+
+    def count(self, include_inactive=False):
+        query = select(func.count(Patient.id))
+        if not include_inactive:
+            query = query.where(Patient.is_active.is_(True))
+        return self.session.scalar(query)
 
     def has_appointments(self, patient_id):
         return self.session.scalar(select(exists().where(Appointment.patient_id == patient_id)))
