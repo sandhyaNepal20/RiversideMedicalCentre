@@ -21,6 +21,11 @@ class PatientService:
             return uow.patients.search(term, include_inactive)
 
     @requires("patients.view")
+    def count(self, user, include_inactive=False):
+        with self.database.unit_of_work() as uow:
+            return uow.patients.count(include_inactive)
+
+    @requires("patients.view")
     def get(self, user, patient_id):
         with self.database.unit_of_work() as uow:
             patient = uow.patients.get(patient_id)
