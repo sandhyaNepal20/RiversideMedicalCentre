@@ -7,6 +7,65 @@ from riverside.errors import RiversideError, ValidationError
 
 main_window = None
 
+BG = "#f2f5f8"
+CARD = "#ffffff"
+PRIMARY = "#1f3b57"
+ACCENT = "#3d6f99"
+TEXT = "#263238"
+MUTED = "#64748b"
+BORDER = "#d5dee8"
+
+
+def configure_styles(root):
+    """Give the whole app one consistent, modern ttk theme."""
+    style = ttk.Style(root)
+    try:
+        style.theme_use("clam")
+    except tk.TclError:
+        pass
+    style.configure(".", font=("Segoe UI", 10), background=BG, foreground=TEXT)
+    style.configure("TFrame", background=BG)
+    style.configure("Card.TFrame", background=CARD)
+    style.configure("TLabel", background=BG, foreground=TEXT)
+    style.configure("Muted.TLabel", background=BG, foreground=MUTED)
+    style.configure("Card.TLabel", background=CARD, foreground=TEXT)
+    style.configure("CardMuted.TLabel", background=CARD, foreground=MUTED)
+    style.configure("CardTitle.TLabel", background=CARD, foreground=PRIMARY,
+                    font=("Segoe UI", 20, "bold"))
+    style.configure("Heading.TLabel", background=BG, foreground=PRIMARY,
+                    font=("Segoe UI", 13, "bold"))
+    style.configure("Warning.TLabel", background=CARD, foreground="#b3261e",
+                    font=("Segoe UI", 9))
+    style.configure("TButton", padding=(14, 7), font=("Segoe UI", 10))
+    style.map("TButton", background=[("active", "#dbe7f0")],
+              foreground=[("disabled", "#9aa5b1")])
+    style.configure("Accent.TButton", background=ACCENT, foreground="white",
+                    font=("Segoe UI", 10, "bold"), padding=(18, 8))
+    style.map("Accent.TButton", background=[("active", "#356088"), ("pressed", "#2c5274")],
+              foreground=[("disabled", "#b9c4c9")])
+    style.configure("Nav.TButton", background=PRIMARY, foreground="white",
+                    font=("Segoe UI", 10, "bold"), padding=(18, 8))
+    style.map("Nav.TButton", background=[("active", "#2c5274"), ("pressed", "#25496b")],
+              foreground=[("disabled", "#9aa5b1")])
+    style.configure("Soft.TButton", background="#dbe7f0", foreground=PRIMARY,
+                    font=("Segoe UI", 10, "bold"), padding=(12, 7))
+    style.map("Soft.TButton", background=[("active", "#c8dcee"), ("pressed", "#bcd6ea")],
+              foreground=[("disabled", "#9aa5b1")])
+    style.configure("TEntry", padding=5)
+    style.configure("TCombobox", padding=5)
+    style.configure("TCheckbutton", background=BG)
+    style.configure("Treeview", background=CARD, fieldbackground=CARD, rowheight=27,
+                    font=("Segoe UI", 10), borderwidth=0)
+    style.configure("Treeview.Heading", background=PRIMARY, foreground="white",
+                    font=("Segoe UI", 10, "bold"), padding=(8, 7))
+    style.map("Treeview", background=[("selected", "#cfe4f2")],
+              foreground=[("selected", "#0f2c44")])
+    style.configure("TSeparator", background=BORDER)
+    style.configure("Vertical.TScrollbar", background="#dfe7ee", troughcolor=BG,
+                    bordercolor=BG, arrowcolor=MUTED)
+    style.configure("Horizontal.TScrollbar", background="#dfe7ee", troughcolor=BG,
+                    bordercolor=BG, arrowcolor=MUTED)
+
 
 def success(message):
     messagebox.showinfo("Done", message, parent=main_window)
@@ -68,6 +127,7 @@ class CalendarPopup(tk.Toplevel):
         self.variable = variable
         self.title("Pick a date")
         self.resizable(False, False)
+        self.configure(background=BG)
         self.transient(anchor.winfo_toplevel())
         try:
             self.chosen = date.fromisoformat(to_date(variable.get()))
@@ -85,7 +145,7 @@ class CalendarPopup(tk.Toplevel):
         self.month_label = ttk.Label(header, text="", anchor="center", font=("Segoe UI", 10, "bold"))
         self.month_label.pack(side="left", fill="x", expand=True)
 
-        self.days = tk.Frame(self, padx=8, pady=6)
+        self.days = tk.Frame(self, padx=8, pady=6, bg=BG)
         self.days.pack()
         footer = ttk.Frame(self, padding=(8, 0, 8, 8))
         footer.pack(fill="x")
@@ -112,18 +172,19 @@ class CalendarPopup(tk.Toplevel):
             widget.destroy()
         self.month_label.configure(text=f"{calendar.month_name[self.month]} {self.year}")
         for column, name in enumerate(["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]):
-            tk.Label(self.days, text=name, width=4, fg="#666").grid(row=0, column=column)
+            tk.Label(self.days, text=name, width=4, fg="#8496a8", bg=BG,
+                     font=("Segoe UI", 8, "bold")).grid(row=0, column=column)
         today = date.today()
         for row, week in enumerate(calendar.Calendar().monthdatescalendar(self.year, self.month), start=1):
             for column, day in enumerate(week):
-                colour = "#ffffff"
+                colour = CARD
                 if day == self.chosen:
-                    colour = "#3d6f99"
+                    colour = PRIMARY
                 elif day == today:
-                    colour = "#dde8f3"
+                    colour = "#dcebf5"
                 button = tk.Button(self.days, text=day.day, width=4, relief="flat", bd=0, bg=colour,
-                                   fg="white" if day == self.chosen else ("#000" if day.month == self.month else "#aaa"),
-                                   activebackground="#c5d7ea", cursor="hand2",
+                                   fg="white" if day == self.chosen else (TEXT if day.month == self.month else "#b6c2cc"),
+                                   activebackground=ACCENT, activeforeground="white", cursor="hand2",
                                    command=lambda chosen=day: self.pick(chosen))
                 button.grid(row=row, column=column, padx=1, pady=1)
 
@@ -202,6 +263,7 @@ class FormDialog(tk.Toplevel):
         self.title(title)
         self.resizable(False, False)
         self.transient(parent.winfo_toplevel())
+        self.configure(background=BG)
         self.fields = fields
         self.values = None
 
@@ -209,7 +271,8 @@ class FormDialog(tk.Toplevel):
         body.pack(fill="both", expand=True)
         row = 0
         if note:
-            ttk.Label(body, text=note, wraplength=460, justify="left", foreground="#444").grid(
+            ttk.Label(body, text=note, wraplength=460, justify="left",
+                      style="Muted.TLabel").grid(
                 row=0, column=0, columnspan=2, sticky="w", pady=(0, 10))
             row = 1
         first_input = None
@@ -224,7 +287,7 @@ class FormDialog(tk.Toplevel):
 
         buttons = ttk.Frame(body)
         buttons.grid(row=row, column=0, columnspan=2, sticky="e", pady=(12, 0))
-        ttk.Button(buttons, text="OK", command=self.ok).pack(side="left", padx=4)
+        ttk.Button(buttons, text="OK", style="Accent.TButton", command=self.ok).pack(side="left", padx=4)
         ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="left")
         self.bind("<Return>", lambda _: self.ok())
         self.bind("<Escape>", lambda _: self.destroy())
@@ -274,7 +337,9 @@ class DataTable(ttk.Frame):
         self.tree.grid(row=0, column=0, sticky="nsew")
         down.grid(row=0, column=1, sticky="ns")
         across.grid(row=1, column=0, sticky="ew")
-        self.count = ttk.Label(self, text="")
+        self.tree.tag_configure("even", background="#f8fafc")
+        self.tree.tag_configure("odd", background=CARD)
+        self.count = ttk.Label(self, text="", style="Muted.TLabel")
         self.count.grid(row=2, column=0, sticky="w", pady=(4, 0))
         self.rowconfigure(0, weight=1)
         self.columnconfigure(0, weight=1)
@@ -294,7 +359,8 @@ class DataTable(ttk.Frame):
             self.tree.column(column, width=min(320, max(60, longest * 8)), anchor="w")
         for number, row in enumerate(rows):
             values = ["" if row.get(column) is None else str(row.get(column)) for column in self.columns]
-            self.tree.insert("", "end", iid=str(number), values=values)
+            tag = "even" if number % 2 == 0 else "odd"
+            self.tree.insert("", "end", iid=str(number), values=values, tags=(tag,))
         hint = ""
         if rows and open_action:
             hint = "   Double-click a row to open it."
@@ -337,6 +403,7 @@ def show_window(parent, title, rows, columns=None, text=""):
     window = tk.Toplevel(parent)
     window.title(title)
     window.transient(main_window or parent.winfo_toplevel())
+    window.configure(background=BG)
     place_over_main(window, 900, 520)
     frame = ttk.Frame(window, padding=10)
     frame.pack(fill="both", expand=True)
@@ -354,15 +421,16 @@ class Page(ttk.Frame):
     buttons_per_row = 5
 
     def __init__(self, parent, app):
-        super().__init__(parent, padding=10)
+        super().__init__(parent, padding=(16, 12))
         self.app = app
         self.button_count = 0
         self.top = ttk.Frame(self)
         self.top.pack(fill="x")
         self.button_area = ttk.Frame(self)
         self.button_area.pack(fill="x", pady=(4, 6))
-        self.heading = ttk.Label(self, text="", font=("Segoe UI", 11, "bold"))
-        self.heading.pack(anchor="w", pady=(4, 4))
+        self.heading = ttk.Label(self, text="", style="Heading.TLabel")
+        self.heading.pack(anchor="w", pady=(2, 0))
+        ttk.Separator(self).pack(fill="x", pady=(6, 8))
         self.table = DataTable(self)
         self.table.pack(fill="both", expand=True)
 
@@ -372,7 +440,7 @@ class Page(ttk.Frame):
 
     def add_button(self, text, action):
         row, column = divmod(self.button_count, self.buttons_per_row)
-        button = ttk.Button(self.button_area, text=text, command=safely(action))
+        button = ttk.Button(self.button_area, text=text, style="Soft.TButton", command=safely(action))
         button.grid(row=row, column=column, sticky="ew", padx=2, pady=2)
         self.button_area.columnconfigure(column, weight=1, uniform="buttons")
         self.button_count += 1
